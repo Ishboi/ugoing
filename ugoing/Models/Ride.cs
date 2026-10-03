@@ -1,0 +1,14 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace ugoing.Models
+{
+    public class Ride
+    {
+        public int Id { get; set; }
+        [Required]
+        public string Country { get; set; } = null!;
+        [Required]
+        public string Location { get; set; } = null!;
+        public RideDifficulty Difficulty { get; set; }
+    }
+}
