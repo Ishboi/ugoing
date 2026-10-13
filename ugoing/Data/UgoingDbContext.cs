@@ -12,6 +12,31 @@ namespace ugoing.Data
             
 
         }
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+            modelBuilder.Entity<ReputationVote>()
+                .HasOne(rv => rv.FromUser)
+                .WithMany(u => u.ReputationVotesGiven)
+                .HasForeignKey(rv => rv.FromUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<ReputationVote>()
+                .HasOne(rv => rv.ToUser)
+                .WithMany(u => u.ReputationVotesReceived)
+                .HasForeignKey(rv => rv.ToUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
+            modelBuilder.Entity<ReputationVote>()
+                .HasIndex(rv => new { rv.FromUserId, rv.ToUserId, rv.Trait })
+                .IsUnique();
+
+            modelBuilder.Entity<ReputationVote>()
+                .Property(rv => rv.Trait)
+                .HasConversion<string>()
+                .HasMaxLength(50);  
+
+        }
         public DbSet<Group> Groups { get; set; }
         public DbSet<Ride> Rides { get; set; }
         public DbSet<ReputationVote> ReputationVotes { get; set; }

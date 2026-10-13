@@ -1,0 +1,26 @@
+﻿@model IEnumerable<ugoing.Models.Ride>
+
+<table>
+    <thead>
+        <tr>
+            <th>Country</th>
+            <th>Location</th>
+            <th>Difficulty</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!Model.Any())
+        {
+            <tr><td colspan="3">No rides available yet.</td></tr>
+        }
+
+        @foreach (var ride in Model)
+        {
+            <tr>
+                <td>@ride.Country</td>
+                <td>@ride.Location</td>
+                <td>@ride.Difficulty</td>
+            </tr>
+        }
+    </tbody>
+</table>
