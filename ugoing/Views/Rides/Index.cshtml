@@ -1,6 +1,10 @@
 ﻿@model IEnumerable<ugoing.Models.Ride>
 
-<table>
+<a asp-controller="Rides" asp-action="Create" class="btn btn-primary mb-3">
+    Create ride
+
+</a>
+<table class="table table-striped">
     <thead>
         <tr>
             <th>Country</th>
@@ -13,14 +17,19 @@
         {
             <tr><td colspan="3">No rides available yet.</td></tr>
         }
-
-        @foreach (var ride in Model)
+        else
         {
-            <tr>
-                <td>@ride.Country</td>
-                <td>@ride.Location</td>
-                <td>@ride.Difficulty</td>
-            </tr>
+            @foreach (var ride in Model)
+            {
+                <tr>
+                    <td>@ride.Country</td>
+                    <td>@ride.Location</td>
+                    <td>@ride.Difficulty</td>
+                </tr>
+            }
+            
         }
+
     </tbody>
 </table>
+
