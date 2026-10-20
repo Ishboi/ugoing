@@ -47,7 +47,8 @@ app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
+    //pattern: "{controller=Home}/{action=Index}/{id?}") //homepage og
+    pattern: "{controller=Rides}/{action=Index}/{id?}")
     .WithStaticAssets();
 
 

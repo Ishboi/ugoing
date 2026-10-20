@@ -1,0 +1,19 @@
+﻿@model ugoing.ViewModels.CreateRideViewModel
+
+<form asp-action="Create" method="post">
+    <label asp-for="Country"></label>
+    <input asp-for="Country" class="form-control" />
+    <span asp-validation-for="Country" class="text-danger"></span>
+
+    <label asp-for="Location"></label>
+    <input asp-for="Location" class="form-control" />
+    <span asp-validation-for="Location" class="text-danger"></span>
+
+    <label asp-for="Difficulty"></label>
+    <select asp-for="Difficulty" asp-items="Html.GetEnumSelectList<RideDifficulty>()" class="form-select">
+    </select>
+    <span asp-validation-for="Difficulty" class="text-danger"></span>
+
+    <button type="submit" class="btn btn-primary mb-3 mt-3">Create Ride</button>
+</form>
+
