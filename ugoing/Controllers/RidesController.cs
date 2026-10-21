@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ugoing.Data;
 using ugoing.ViewModels;
 using ugoing.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ugoing.Controllers
 {
@@ -18,12 +19,14 @@ namespace ugoing.Controllers
             var rides = await _dbContext.Rides.AsNoTracking().ToListAsync();
             return View(rides);
         }
+        [Authorize]
         [HttpGet]
         public IActionResult Create()
         {
             return View();
         }
 
+        [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(CreateRideViewModel model)
