@@ -10,5 +10,8 @@ namespace ugoing.Models
         [Required]
         public string Location { get; set; } = null!;
         public RideDifficulty Difficulty { get; set; }
+        
+        public Guid? CreatedByUserId { get; set; }
+        public ApplicationUser? CreatedByUser { get; set; }
     }
 }

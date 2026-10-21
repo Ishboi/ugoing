@@ -18,6 +18,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddRazorPages();
 
 builder.Services.AddDbContext<UgoingDbContext>(
     options => options.UseSqlServer(connectionString));
@@ -25,7 +26,9 @@ builder.Services.AddDbContext<UgoingDbContext>(
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole<Guid>>()
     .AddEntityFrameworkStores<UgoingDbContext>()
-    .AddDefaultTokenProviders();
+    .AddDefaultTokenProviders()
+    .AddDefaultUI();
+
 
 var app = builder.Build();
 
@@ -51,5 +54,6 @@ app.MapControllerRoute(
     pattern: "{controller=Rides}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+app.MapRazorPages();
 
 app.Run();
