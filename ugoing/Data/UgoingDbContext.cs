@@ -34,11 +34,17 @@ namespace ugoing.Data
             modelBuilder.Entity<ReputationVote>()
                 .Property(rv => rv.Trait)
                 .HasConversion<string>()
-                .HasMaxLength(50);  
+                .HasMaxLength(50);
+
+            modelBuilder.Entity<Activity>()
+                .HasIndex(a => a.Name)
+                .IsUnique();
+
 
         }
         public DbSet<Group> Groups { get; set; }
         public DbSet<Ride> Rides { get; set; }
         public DbSet<ReputationVote> ReputationVotes { get; set; }
+        public DbSet<Activity> Activities { get; set; }
     }
 }
