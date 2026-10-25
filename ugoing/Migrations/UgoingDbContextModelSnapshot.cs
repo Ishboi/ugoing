@@ -22,6 +22,21 @@ namespace ugoing.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("ActivityRide", b =>
+                {
+                    b.Property<int>("ActivitiesId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RidesId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ActivitiesId", "RidesId");
+
+                    b.HasIndex("RidesId");
+
+                    b.ToTable("ActivityRide");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
                 {
                     b.Property<Guid>("Id")
@@ -151,6 +166,27 @@ namespace ugoing.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("ugoing.Models.Activity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Activities");
                 });
 
             modelBuilder.Entity("ugoing.Models.ApplicationUser", b =>
@@ -310,6 +346,21 @@ namespace ugoing.Migrations
                     b.HasIndex("CreatedByUserId");
 
                     b.ToTable("Rides");
+                });
+
+            modelBuilder.Entity("ActivityRide", b =>
+                {
+                    b.HasOne("ugoing.Models.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivitiesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ugoing.Models.Ride", null)
+                        .WithMany()
+                        .HasForeignKey("RidesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
