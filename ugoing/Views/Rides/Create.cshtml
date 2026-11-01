@@ -14,6 +14,36 @@
     </select>
     <span asp-validation-for="Difficulty" class="text-danger"></span>
 
+    <label asp-for="SelectedActivityIds"></label>
+    <select asp-for="SelectedActivityIds" asp-items="Model.AvailableActivities" id="activity-select" class="form-select" multiple></select>
+    <span asp-validation-for="SelectedActivityIds" class="text-danger"></span>
+
     <button type="submit" class="btn btn-primary mb-3 mt-3">Create Ride</button>
 </form>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/js/tom-select.complete.min.js"></script>
 
+    <script>
+        const anythingId = Array.from(
+            document.querySelectorAll('#activity-select option')
+        ).find(option => option.textContent.trim() == 'Anything')?.value;
+
+        new TomSelect('#activity-select', {
+            plugins: ['remove_button'],
+            placeholder: 'Search for activities...',
+            create: false,
+            onItemAdd(value) {
+                const selected = this.getValue();
+                const otherIds = selected.filter(id => id !== anythingId);
+                if(value === anythingId) {
+                    otherIds.forEach(id => this.removeItem(id));
+                } else if(selected.includes(anythingId)) {
+                    this.removeItem(anythingId);
+                }
+                //console.log("Added activity ID:", value);
+                //console.log("Selected activities:", this.getValue());
+            }
+        });
+    </script>
+
+}
