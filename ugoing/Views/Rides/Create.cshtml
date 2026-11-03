@@ -16,7 +16,9 @@
 
     <label asp-for="SelectedActivityIds"></label>
     <select asp-for="SelectedActivityIds" asp-items="Model.AvailableActivities" id="activity-select" class="form-select" multiple></select>
+    <div id="activity-error" class="text-danger" role="alert" hidden></div>
     <span asp-validation-for="SelectedActivityIds" class="text-danger"></span>
+
 
     <button type="submit" class="btn btn-primary mb-3 mt-3">Create Ride</button>
 </form>
@@ -28,10 +30,56 @@
             document.querySelectorAll('#activity-select option')
         ).find(option => option.textContent.trim() === 'Anything')?.value;
 
+        const errorElement = document.getElementById('activity-error');
+
         new TomSelect('#activity-select', {
             plugins: ['remove_button'],
             placeholder: 'Search for activities...',
-            create: false,
+            create: async function (input, callback) {
+                //console.log("New activity requested:", input);
+                const token = document.querySelector(
+                    'input[name="__RequestVerificationToken"]'
+                ).value;
+
+                const formData = new URLSearchParams({
+                    Name: input.trim(),
+                    __RequestVerificationToken: token
+                });
+                try{
+                    const response = await fetch('@Url.Action("Create", "Activities")', {
+                        method: 'POST',
+                        body: formData
+                    });
+                
+                    if(!response.ok){
+                        const message = await response.text();
+
+                        errorElement.textContent = `Activity creation failed (${response.status}): ${message}`;
+                        errorElement.hidden = false;
+
+                        callback();
+                        
+                        document.getElementById('activity-select').tomselect.close();
+                        return;
+                    }
+
+                    const activity = await response.json();
+
+                    errorElement.textContent = "";
+                    errorElement.hidden = true;
+
+                    callback({
+                        value: String(activity.id),
+                        text: activity.name
+                    });
+
+                } catch (error) {
+                    errorElement.textContent = `Error creating activity: ${error}`;
+                    errorElement.hidden = false;
+                    console.error(error);
+                    callback();
+                }
+            },
             onItemAdd(value) {
                 const selected = this.getValue();
                 const otherIds = selected.filter(id => id !== anythingId);
