@@ -9,7 +9,7 @@ namespace ugoing.Data
     {
         public UgoingDbContext(DbContextOptions<UgoingDbContext> options) : base(options)
         {
-            
+
 
         }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -37,8 +37,12 @@ namespace ugoing.Data
                 .HasMaxLength(50);
 
             modelBuilder.Entity<Activity>()
-                .HasIndex(a => a.Name)
-                .IsUnique();
+                    .HasIndex(a => a.Name)
+                    .IsUnique();
+
+            modelBuilder.Entity<Activity>()
+                .Property(a => a.Name)
+                .UseCollation("SQL_Latin1_General_CP1_CI_AI");
 
 
         }

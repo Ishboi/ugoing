@@ -10,12 +10,13 @@
             <th>Country</th>
             <th>Location</th>
             <th>Difficulty</th>
+            <th>Activities</th>
         </tr>
     </thead>
     <tbody>
         @if (!Model.Any())
         {
-            <tr><td colspan="3">No rides available yet.</td></tr>
+            <tr><td colspan="4">No rides available yet.</td></tr>
         }
         else
         {
@@ -25,6 +26,7 @@
                     <td>@ride.Country</td>
                     <td>@ride.Location</td>
                     <td>@ride.Difficulty</td>
+                    <td>@string.Join(", ", ride.Activities.Select(a =>a.Name ))</td>
                 </tr>
             }
             
