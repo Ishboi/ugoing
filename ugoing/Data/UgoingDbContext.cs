@@ -15,6 +15,20 @@ namespace ugoing.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+            modelBuilder.Entity<RideParticipant>()
+                .HasKey(rp => new { rp.RideId, rp.UserId });
+            modelBuilder.Entity<RideParticipant>()
+                .HasOne(rp => rp.Ride)
+                .WithMany()
+                .HasForeignKey(rp => rp.RideId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<RideParticipant>()
+                .HasOne(rp => rp.User)
+                .WithMany()
+                .HasForeignKey(rp => rp.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             modelBuilder.Entity<ReputationVote>()
                 .HasOne(rv => rv.FromUser)
                 .WithMany(u => u.ReputationVotesGiven)
@@ -45,10 +59,12 @@ namespace ugoing.Data
                 .UseCollation("SQL_Latin1_General_CP1_CI_AI");
 
 
+
         }
         public DbSet<Group> Groups { get; set; }
         public DbSet<Ride> Rides { get; set; }
         public DbSet<ReputationVote> ReputationVotes { get; set; }
         public DbSet<Activity> Activities { get; set; }
+        public DbSet<RideParticipant> RideParticipants { get; set; }
     }
 }

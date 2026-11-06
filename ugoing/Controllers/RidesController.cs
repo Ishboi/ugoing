@@ -78,6 +78,14 @@ namespace ugoing.Controllers
                     Activities = selectedActivities
                 };
                 _dbContext.Rides.Add(ride);
+
+                var rideParticipant = new RideParticipant
+                {
+                    IsAttending = true,
+                    Ride = ride,
+                    UserId = currentUser.Id
+                };
+                _dbContext.RideParticipants.Add(rideParticipant);
                 await _dbContext.SaveChangesAsync();
                 return RedirectToAction("Index");
             }
@@ -89,6 +97,20 @@ namespace ugoing.Controllers
                     }).ToListAsync();
 
             return View(model);
+        }
+        
+        public async Task<IActionResult> Details(int id)
+        {
+            var ride = await _dbContext.Rides
+                                       .AsNoTracking()
+                                       .Include(r => r.Activities)
+                                       .Include(r => r.CreatedByUser)
+                                       .FirstOrDefaultAsync(r => r.Id == id);
+            if(ride is null)
+            {
+                return NotFound();
+            }
+            return View(ride);
         }
     }
 }

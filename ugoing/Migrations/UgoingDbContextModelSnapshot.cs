@@ -349,6 +349,27 @@ namespace ugoing.Migrations
                     b.ToTable("Rides");
                 });
 
+            modelBuilder.Entity("ugoing.Models.RideParticipant", b =>
+                {
+                    b.Property<int>("RideId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsAttending")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("JoinedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("RideId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RideParticipants");
+                });
+
             modelBuilder.Entity("ActivityRide", b =>
                 {
                     b.HasOne("ugoing.Models.Activity", null)
@@ -450,6 +471,25 @@ namespace ugoing.Migrations
                         .HasForeignKey("CreatedByUserId");
 
                     b.Navigation("CreatedByUser");
+                });
+
+            modelBuilder.Entity("ugoing.Models.RideParticipant", b =>
+                {
+                    b.HasOne("ugoing.Models.Ride", "Ride")
+                        .WithMany()
+                        .HasForeignKey("RideId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ugoing.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Ride");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("ugoing.Models.ApplicationUser", b =>

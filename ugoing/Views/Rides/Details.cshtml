@@ -1,0 +1,8 @@
+﻿@model ugoing.Models.Ride
+
+<h1>@Model.Location</h1>
+
+<p>Country: @Model.Country</p>
+<p>Difficulty: @Model.Difficulty</p>
+<p>Created by: @(Model.CreatedByUser?.DisplayName ?? "Unknown")</p>
+<p>Activities: @string.Join(", ", Model.Activities.Select(a => a.Name))</p>
