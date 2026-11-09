@@ -6,3 +6,32 @@
 <p>Difficulty: @Model.Difficulty</p>
 <p>Created by: @(Model.CreatedByUser?.DisplayName ?? "Unknown")</p>
 <p>Activities: @string.Join(", ", Model.Activities.Select(a => a.Name))</p>
+
+@if(TempData["JOINED_RIDE"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["JOINED_RIDE"]
+    </div>
+} else if(TempData["LEFT_RIDE"] != null)
+{
+    <div class="alert alert-danger" role="alert">
+        @TempData["LEFT_RIDE"]
+    </div>
+}
+@if(ViewBag.Attending is true)
+{
+    <div class="alert alert-success" role="alert">
+        You're going to the ride
+    </div>
+    <form asp-action="Leave" method="post" asp-route-rideId="@Model.Id">
+        <button type="submit" class="btn btn-danger mb-3 mt-3">Leave ride</button>
+    </form>
+}
+else
+{
+    <form asp-action="Join" method="post" asp-route-rideId="@Model.Id">
+        <button type="submit" class="btn btn-primary mb-3 mt-3" >Join Ride</button>
+    </form>
+    
+}
+            

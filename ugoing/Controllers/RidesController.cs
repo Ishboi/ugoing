@@ -98,7 +98,8 @@ namespace ugoing.Controllers
 
             return View(model);
         }
-        
+
+
         public async Task<IActionResult> Details(int id)
         {
             var ride = await _dbContext.Rides
@@ -110,7 +111,92 @@ namespace ugoing.Controllers
             {
                 return NotFound();
             }
+            var user = await _userManager.GetUserAsync(User);
+            var isAttending = false;
+            if(user is not null)
+            {
+                isAttending = await _dbContext.RideParticipants
+                                        .AsNoTracking()
+                                        .AnyAsync(rp => rp.RideId == ride.Id && rp.UserId == user.Id && rp.IsAttending == true);
+            }
+            ViewBag.Attending = isAttending;
             return View(ride);
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Join(int rideId)
+        {
+            var currentUser = await _userManager.GetUserAsync(User);
+            if(currentUser is null)
+            {
+                return Challenge();
+            }
+
+            var ride = await _dbContext.Rides.FirstOrDefaultAsync(r => r.Id == rideId);
+            if(ride is null)
+            {
+                return NotFound();
+            }
+
+            var participation = await _dbContext.RideParticipants
+                                                .FirstOrDefaultAsync(p => p.RideId == rideId && p.UserId == currentUser.Id);
+
+            if(participation is null)
+            {
+                var newParticipation = new RideParticipant
+                {
+                    RideId = rideId,
+                    UserId = currentUser.Id,
+                    IsAttending = true
+                };
+                _dbContext.RideParticipants.Add(newParticipation);
+            }
+            else
+            {
+                participation.IsAttending = true;
+
+            }
+            await _dbContext.SaveChangesAsync();
+            TempData["JOINED_RIDE"] = "You have joined this ride!";
+
+
+            return RedirectToAction("Details", new { id = ride.Id });
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Leave(int rideId)
+        {
+            var currentUser = await _userManager.GetUserAsync(User);
+            if(currentUser is null)
+            {
+                return Challenge();
+            }
+
+            var ride = await _dbContext.Rides.FirstOrDefaultAsync(r => r.Id == rideId);
+
+            if(ride is null)
+            {
+                return NotFound();
+            }
+
+            var participation = await _dbContext.RideParticipants.FirstOrDefaultAsync(rp => rp.RideId == rideId && rp.UserId == currentUser.Id);
+
+            if(participation is not null)
+            {
+                participation.IsAttending = false;
+            }
+            else
+            {
+                return NotFound();
+            }
+            await _dbContext.SaveChangesAsync();
+            TempData["LEFT_RIDE"] = "You have left this ride.";
+
+            return RedirectToAction("Details", new { id = ride.Id });
         }
     }
 }
