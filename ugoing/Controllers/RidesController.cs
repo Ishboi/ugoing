@@ -111,6 +111,13 @@ namespace ugoing.Controllers
             {
                 return NotFound();
             }
+
+            var participants = await _dbContext.RideParticipants
+                                               .Include(rp => rp.User)
+                                               .AsNoTracking()
+                                               .Where(rp => rp.RideId == id && rp.IsAttending == true)
+                                               .ToListAsync();
+
             var user = await _userManager.GetUserAsync(User);
             var isAttending = false;
             if(user is not null)
@@ -119,8 +126,13 @@ namespace ugoing.Controllers
                                         .AsNoTracking()
                                         .AnyAsync(rp => rp.RideId == ride.Id && rp.UserId == user.Id && rp.IsAttending == true);
             }
-            ViewBag.Attending = isAttending;
-            return View(ride);
+            var rideDetails = new RideDetailsViewModel()
+            {
+                Participants = participants,
+                IsAttending = isAttending,
+                Ride = ride
+            };
+            return View(rideDetails);
         }
 
         [Authorize]
