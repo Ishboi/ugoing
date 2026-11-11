@@ -16,7 +16,7 @@
     <tbody>
         @if (!Model.Any())
         {
-            <tr><td colspan="4">No rides available yet.</td></tr>
+            <tr><td colspan="5">No rides available yet.</td></tr>
         }
         else
         {
@@ -27,6 +27,7 @@
                     <td>@ride.Location</td>
                     <td>@ride.Difficulty</td>
                     <td>@string.Join(", ", ride.Activities.Select(a =>a.Name ))</td>
+                    <td><a asp-controller="Rides" asp-action="Details" asp-route-id="@ride.Id">View Details</a></td>
                 </tr>
             }
             

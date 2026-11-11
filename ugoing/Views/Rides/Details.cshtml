@@ -1,0 +1,74 @@
+﻿@model ugoing.ViewModels.RideDetailsViewModel
+
+<h1>@Model.Ride.Location</h1>
+
+<p>Country: @Model.Ride.Country</p>
+<p>Difficulty: @Model.Ride.Difficulty</p>
+<p>Created by: @(Model.Ride.CreatedByUser?.DisplayName ?? "Unknown")</p>
+<p>Activities: @string.Join(", ", Model.Ride.Activities.Select(a => a.Name))</p>
+
+@if(TempData["JOINED_RIDE"] != null)
+{
+    <div class="alert alert-success" role="alert" id="ride-message">
+        @TempData["JOINED_RIDE"]
+    </div>
+} else if(TempData["LEFT_RIDE"] != null)
+{
+    <div class="alert alert-info" role="alert" id="ride-message">
+        @TempData["LEFT_RIDE"]
+    </div>
+}
+@if(Model.IsAttending is true)
+{
+    <form asp-action="Leave" method="post" asp-route-rideId="@Model.Ride.Id">
+        <button type="submit" class="btn btn-info mb-3 mt-3">Leave ride</button>
+    </form>
+}
+else
+{
+    <form asp-action="Join" method="post" asp-route-rideId="@Model.Ride.Id">
+        <button type="submit" class="btn btn-primary mb-3 mt-3" >Join Ride</button>
+    </form>
+    
+}
+<h2>Participants (@Model.Participants.Count)</h2>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if(Model.Participants.Count == 0)
+        {
+            <tr>
+                <td>Nobody is going yet.</td>
+            </tr>
+        }
+        else
+        {
+            @foreach(var participant in Model.Participants)
+            {
+                <tr>
+                    <td>
+                        @participant.User.DisplayName
+                    </td>
+                </tr>
+            }
+        }
+
+    </tbody>
+
+</table>
+
+@section Scripts {
+    <script>
+        const rideMessageVisible = document.getElementById("ride-message");
+        if(rideMessageVisible !== null){
+            setTimeout(() => {
+                rideMessageVisible.hidden = true;
+            }, 5000);
+        }
+    </script>
+}
+            
