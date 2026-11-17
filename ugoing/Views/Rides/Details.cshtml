@@ -53,6 +53,7 @@ else
                     <td>
                         @participant.User.DisplayName
                     </td>
+                        <td><form asp-action="ConfirmAttendance" method="post" asp-route-rideId="@Model.Ride.Id" asp-route-participantsUsersIds="@participant.UserId"><button type="submit" class="btn btn-primary mb-1 mt-1">Went to ride</button></form></td>
                 </tr>
             }
         }
