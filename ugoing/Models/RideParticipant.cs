@@ -9,5 +9,6 @@
 
         public DateTime JoinedAtUtc { get; set; } = DateTime.UtcNow;
         public bool IsAttending { get; set; } = true;
+        public bool AttendanceConfirmed { get; set; } = false;
     }
 }

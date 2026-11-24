@@ -8,5 +8,6 @@ namespace ugoing.ViewModels
         public required Ride Ride { get; set; }
         public bool IsAttending { get; set; }
         public List<RideParticipant> Participants { get; set; } = new();
+        public bool IsCreator { get; set; } = false;
     }
 }
