@@ -21,7 +21,7 @@
 @if(Model.IsAttending is true)
 {
     <form asp-action="Leave" method="post" asp-route-rideId="@Model.Ride.Id">
-        <button type="submit" class="btn btn-info mb-3 mt-3">Leave ride</button>
+        <button type="submit" class="btn btn-info mb-4 mt-4 w-100">Leave ride</button>
     </form>
 }
 else
@@ -32,44 +32,80 @@ else
     
 }
 <h2>Participants (@Model.Participants.Count)</h2>
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Name</th>
-        </tr>
-    </thead>
-    <tbody>
-        @if(Model.Participants.Count == 0)
-        {
+<form asp-action="ConfirmAttendance" method="post" asp-route-rideId="@Model.Ride.Id">
+    <table class="table table-striped">
+        <thead>
             <tr>
-                <td>Nobody is going yet.</td>
+                <th>Name</th>
+                <th>Went to ride?</th>
             </tr>
-        }
-        else
-        {
-            @foreach(var participant in Model.Participants)
+        </thead>
+        <tbody>
+            @if(Model.Participants.Count == 0)
             {
                 <tr>
-                    <td>
-                        @participant.User.DisplayName
-                    </td>
-                        <td><form asp-action="ConfirmAttendance" method="post" asp-route-rideId="@Model.Ride.Id" asp-route-participantsUsersIds="@participant.UserId"><button type="submit" class="btn btn-primary mb-1 mt-1">Went to ride</button></form></td>
+                    <td>Nobody is going yet.</td>
                 </tr>
             }
-        }
+            else
+            {
+                    @foreach(var participant in Model.Participants)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="Users" asp-action="Profile" asp-route-userId="@participant.UserId">@participant.User.DisplayName
+                                </a>
+                        
+                            </td>
+                            @if(Model.IsCreator)
+                            {
+                                <td>
+                                <input class="form-check-input attendance-checkbox" type="checkbox" id="@participant.UserId" name="participantsUsersIds" value="@participant.UserId" checked="@participant.AttendanceConfirmed"/>
+                                </td>
+                            }
+                        </tr>
+                    }
+            }
 
-    </tbody>
+        </tbody>
 
-</table>
+    </table>
+@if(Model.IsCreator) {
+        <button type="submit" class="btn btn-success mb-1 mt-1">Save</button>
+            if(Model.Participants.Count < 0)
+            {
+                <button type="button" id="checkAllOrRemoveAll" class="btn btn-primary mb-3 mt-3" >Select everyone</button>
+            }
+}
+</form>
 
 @section Scripts {
     <script>
         const rideMessageVisible = document.getElementById("ride-message");
+        const rideCreator = document.getElementById("checkAllOrRemoveAll") !== null ? true : false;
         if(rideMessageVisible !== null){
             setTimeout(() => {
                 rideMessageVisible.hidden = true;
             }, 5000);
         }
+
+        if(rideCreator){
+
+            const checkAll = document.querySelectorAll(".attendance-checkbox");
+            document.getElementById("checkAllOrRemoveAll").innerText = Array.from(checkAll).every(person => person.checked) ? "Remove everyone" : "Select everyone";
+
+            document.getElementById("checkAllOrRemoveAll").addEventListener("click", function() {
+                let allChecked = Array.from(checkAll).every(person => person.checked);
+                checkAll.forEach((person) => {
+                    person.checked = !allChecked;
+
+                });
+                document.getElementById("checkAllOrRemoveAll").innerText = allChecked ?  "Select everyone" : "Remove everyone";
+
+            });
+        }
+
+        
     </script>
 }
             

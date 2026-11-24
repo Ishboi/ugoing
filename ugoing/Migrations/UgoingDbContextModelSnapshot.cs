@@ -357,6 +357,9 @@ namespace ugoing.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<bool>("AttendanceConfirmed")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsAttending")
                         .HasColumnType("bit");
 

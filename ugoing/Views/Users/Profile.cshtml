@@ -1,0 +1,24 @@
+﻿@model ugoing.ViewModels.UserProfileViewModel
+
+<h1>@Model.DisplayName</h1>
+@if (string.IsNullOrWhiteSpace(Model.Country))
+{
+    <p>Not Specified</p>
+}
+else
+{
+    <p>@Model.Country</p>
+}
+<hr />
+<h1>Reputation</h1>
+@if(!Model.ReputationTraits.Any())
+{
+    <p>No reputation votes yet.</p>
+}
+else
+{
+    @foreach(var trait in Model.ReputationTraits)
+    {
+        <p>@trait.Trait @trait.Count</p>
+    }
+}

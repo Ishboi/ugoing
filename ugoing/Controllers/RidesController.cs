@@ -6,6 +6,7 @@ using ugoing.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.IdentityModel.Tokens;
 
 namespace ugoing.Controllers
 {
@@ -120,6 +121,8 @@ namespace ugoing.Controllers
 
             var user = await _userManager.GetUserAsync(User);
             var isAttending = false;
+
+            
             if(user is not null)
             {
                 isAttending = await _dbContext.RideParticipants
@@ -130,8 +133,10 @@ namespace ugoing.Controllers
             {
                 Participants = participants,
                 IsAttending = isAttending,
-                Ride = ride
+                Ride = ride,
+                IsCreator = user is not null && user?.Id == ride.CreatedByUserId,
             };
+
             return View(rideDetails);
         }
 
@@ -209,6 +214,49 @@ namespace ugoing.Controllers
             TempData["LEFT_RIDE"] = "You have left this ride.";
 
             return RedirectToAction("Details", new { id = ride.Id });
+        }
+
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmAttendance(int rideId, List<Guid> participantsUsersIds)
+        {
+            var currentUser = await _userManager.GetUserAsync(User);
+            if(currentUser is null)
+            {
+                return Challenge();
+            }
+
+            var ride = await _dbContext.Rides
+                                       .FirstOrDefaultAsync(r => r.Id == rideId);
+            if(ride is null)
+            {
+                return NotFound();
+            }
+
+            if(ride.CreatedByUserId != currentUser.Id)
+            {
+                return Forbid();
+            }
+            var rideParticipants = await _dbContext.RideParticipants
+                                                   .Where(rp => rp.RideId == rideId)
+                                                   .ToListAsync();
+
+            if(rideParticipants.Count == 0)
+            {
+                return NotFound();
+            }
+
+            foreach (var participant in rideParticipants)
+            {
+                participant.AttendanceConfirmed = participantsUsersIds
+                                                   .Contains(participant.UserId) && participant.IsAttending == true;
+            }
+
+            await _dbContext.SaveChangesAsync();
+
+
+            return RedirectToAction("Details", new { id = rideId});
         }
     }
 }
