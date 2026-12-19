@@ -14,5 +14,6 @@ namespace ugoing.Models
         public Guid? CreatedByUserId { get; set; }
         public ApplicationUser? CreatedByUser { get; set; }
         public ICollection<Activity> Activities { get; set; } = new List<Activity>();
+        public DateTime? CompletedRideDate { get; set; } = null;
     }
 }

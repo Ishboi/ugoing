@@ -9,5 +9,6 @@ namespace ugoing.ViewModels
         public bool IsAttending { get; set; }
         public List<RideParticipant> Participants { get; set; } = new();
         public bool IsCreator { get; set; } = false;
+        public DateTime? CompletedRideDate { get; set; }
     }
 }

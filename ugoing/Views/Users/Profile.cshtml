@@ -11,6 +11,16 @@ else
 }
 <hr />
 <h1>Reputation</h1>
+@if (Model.CanVote)
+{
+    <form asp-action="Vote" method="post" asp-route-toUserId="@Model.Id" id="voteForm" class="d-flex flex-wrap gap-2">
+    @foreach(var trait in Enum.GetValues<ReputationTrait>())
+    {
+            var alreadyGiven = Model.TraitsGivenByCurrentUser.Contains(trait);
+            <button type="submit" asp-action="@(alreadyGiven ? "WithdrawVote" : "Vote")" asp-route-toUserId="@Model.Id" class="btn @(alreadyGiven ? "btn-success" : "btn-light")" name="trait" value="@trait">@trait.GetDisplayName()</button>
+    }
+    </form>
+}
 @if(!Model.ReputationTraits.Any())
 {
     <p>No reputation votes yet.</p>
@@ -19,6 +29,6 @@ else
 {
     @foreach(var trait in Model.ReputationTraits)
     {
-        <p>@trait.Trait @trait.Count</p>
+        <p>@trait.Trait.GetDisplayName() @trait.Count</p>
     }
 }
