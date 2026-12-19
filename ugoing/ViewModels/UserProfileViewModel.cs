@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using ugoing.Models;
 
 namespace ugoing.ViewModels
 {
@@ -8,6 +9,7 @@ namespace ugoing.ViewModels
         public required string DisplayName { get; set; }
         public string? Country { get; set; }
         public List<ReputationTraitViewModel> ReputationTraits { get; set; } = new();
-
+        public bool CanVote { get; set; } = false;
+        public List<ReputationTrait> TraitsGivenByCurrentUser { get; set; } = new();
     }
 }

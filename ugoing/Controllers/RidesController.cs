@@ -135,6 +135,7 @@ namespace ugoing.Controllers
                 IsAttending = isAttending,
                 Ride = ride,
                 IsCreator = user is not null && user?.Id == ride.CreatedByUserId,
+                CompletedRideDate = ride.CompletedRideDate
             };
 
             return View(rideDetails);
@@ -152,31 +153,36 @@ namespace ugoing.Controllers
             }
 
             var ride = await _dbContext.Rides.FirstOrDefaultAsync(r => r.Id == rideId);
+
             if(ride is null)
             {
                 return NotFound();
             }
 
-            var participation = await _dbContext.RideParticipants
-                                                .FirstOrDefaultAsync(p => p.RideId == rideId && p.UserId == currentUser.Id);
-
-            if(participation is null)
+            if(ride.CompletedRideDate is null)
             {
-                var newParticipation = new RideParticipant
+                var participation = await _dbContext.RideParticipants
+                                                    .FirstOrDefaultAsync(p => p.RideId == rideId && p.UserId == currentUser.Id);
+
+                if(participation is null)
                 {
-                    RideId = rideId,
-                    UserId = currentUser.Id,
-                    IsAttending = true
-                };
-                _dbContext.RideParticipants.Add(newParticipation);
-            }
-            else
-            {
-                participation.IsAttending = true;
+                    var newParticipation = new RideParticipant
+                    {
+                        RideId = rideId,
+                        UserId = currentUser.Id,
+                        IsAttending = true
+                    };
+                    _dbContext.RideParticipants.Add(newParticipation);
+                }
+                else
+                {
+                    participation.IsAttending = true;
+
+                }
+                await _dbContext.SaveChangesAsync();
+                TempData["JOINED_RIDE"] = "You have joined this ride!";
 
             }
-            await _dbContext.SaveChangesAsync();
-            TempData["JOINED_RIDE"] = "You have joined this ride!";
 
 
             return RedirectToAction("Details", new { id = ride.Id });
@@ -200,18 +206,22 @@ namespace ugoing.Controllers
                 return NotFound();
             }
 
-            var participation = await _dbContext.RideParticipants.FirstOrDefaultAsync(rp => rp.RideId == rideId && rp.UserId == currentUser.Id);
+            if(ride.CompletedRideDate is null)
+            {
+                var participation = await _dbContext.RideParticipants.FirstOrDefaultAsync(rp => rp.RideId == rideId && rp.UserId == currentUser.Id);
 
-            if(participation is not null)
-            {
-                participation.IsAttending = false;
+                if(participation is not null)
+                {
+                    participation.IsAttending = false;
+                }
+                else
+                {
+                    return NotFound();
+                }
+                await _dbContext.SaveChangesAsync();
+                TempData["LEFT_RIDE"] = "You have left this ride.";
+
             }
-            else
-            {
-                return NotFound();
-            }
-            await _dbContext.SaveChangesAsync();
-            TempData["LEFT_RIDE"] = "You have left this ride.";
 
             return RedirectToAction("Details", new { id = ride.Id });
         }
@@ -238,6 +248,10 @@ namespace ugoing.Controllers
             {
                 return Forbid();
             }
+            if (ride.CompletedRideDate != null)
+            {
+                return Conflict();
+            }
             var rideParticipants = await _dbContext.RideParticipants
                                                    .Where(rp => rp.RideId == rideId)
                                                    .ToListAsync();
@@ -257,6 +271,38 @@ namespace ugoing.Controllers
 
 
             return RedirectToAction("Details", new { id = rideId});
+        }
+
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RideCompleted(int rideId)
+        {
+            var currentUser = await _userManager.GetUserAsync(User);
+            if (currentUser is null)
+            {
+                return Challenge();
+            }
+
+            var ride = await _dbContext.Rides.FirstOrDefaultAsync(r => r.Id == rideId);
+
+            if (ride is null)
+            {
+                return NotFound();
+            }
+
+            if (ride.CompletedRideDate != null) return Conflict();
+
+            if (ride.CreatedByUserId != currentUser.Id)
+            {
+                return Forbid();
+            }
+
+            ride.CompletedRideDate = DateTime.UtcNow;
+
+            await _dbContext.SaveChangesAsync();
+
+            return RedirectToAction("Details", new { id = rideId });
         }
     }
 }

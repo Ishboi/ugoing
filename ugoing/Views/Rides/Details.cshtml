@@ -18,26 +18,33 @@
         @TempData["LEFT_RIDE"]
     </div>
 }
-@if(Model.IsAttending is true)
+@if(Model.CompletedRideDate is null)
 {
-    <form asp-action="Leave" method="post" asp-route-rideId="@Model.Ride.Id">
-        <button type="submit" class="btn btn-info mb-4 mt-4 w-100">Leave ride</button>
-    </form>
-}
-else
-{
-    <form asp-action="Join" method="post" asp-route-rideId="@Model.Ride.Id">
-        <button type="submit" class="btn btn-primary mb-3 mt-3" >Join Ride</button>
-    </form>
+    if(Model.IsAttending is true)
+    {
+        <form asp-action="Leave" method="post" asp-route-rideId="@Model.Ride.Id">
+            <button type="submit" class="btn btn-info mb-4 mt-4 w-100">Leave ride</button>
+        </form>
+    }
+    else
+    {
+        <form asp-action="Join" method="post" asp-route-rideId="@Model.Ride.Id">
+            <button type="submit" class="btn btn-primary mb-3 mt-3" >Join Ride</button>
+        </form>
     
+    }
 }
+
 <h2>Participants (@Model.Participants.Count)</h2>
-<form asp-action="ConfirmAttendance" method="post" asp-route-rideId="@Model.Ride.Id">
+<form asp-action="ConfirmAttendance" method="post" asp-route-rideId="@Model.Ride.Id" id="attendanceForm">
     <table class="table table-striped">
         <thead>
             <tr>
                 <th>Name</th>
-                <th>Went to ride?</th>
+                @if (Model.IsCreator)
+                {
+                    <th>Went to ride?</th>
+                }
             </tr>
         </thead>
         <tbody>
@@ -49,7 +56,7 @@ else
             }
             else
             {
-                    @foreach(var participant in Model.Participants)
+                    foreach(var participant in Model.Participants)
                     {
                         <tr>
                             <td>
@@ -60,7 +67,14 @@ else
                             @if(Model.IsCreator)
                             {
                                 <td>
-                                <input class="form-check-input attendance-checkbox" type="checkbox" id="@participant.UserId" name="participantsUsersIds" value="@participant.UserId" checked="@participant.AttendanceConfirmed"/>
+                                    @if(Model.CompletedRideDate is null)
+                                    {
+                                        <input class="form-check-input attendance-checkbox" type="checkbox" id="@participant.UserId" name="participantsUsersIds" value="@participant.UserId" checked="@participant.AttendanceConfirmed"/>
+                                    }
+                                    else
+                                    {
+                                        <input class="form-check-input attendance-checkbox" type="checkbox" disabled id="@participant.UserId" name="participantsUsersIds" value="@participant.UserId" checked="@participant.AttendanceConfirmed" />
+                                    }
                                 </td>
                             }
                         </tr>
@@ -70,39 +84,115 @@ else
         </tbody>
 
     </table>
-@if(Model.IsCreator) {
-        <button type="submit" class="btn btn-success mb-1 mt-1">Save</button>
-            if(Model.Participants.Count < 0)
+        @if(Model.IsCreator) {
+            if(Model.CompletedRideDate is null)
             {
-                <button type="button" id="checkAllOrRemoveAll" class="btn btn-primary mb-3 mt-3" >Select everyone</button>
+                if(Model.Participants.Count > 0)
+                {
+                    <button type="button" id="checkAllOrRemoveAll" class="btn btn-primary mb-3 mt-3" >Select everyone (@Model.Participants.Count)</button>
+                }
+            <button type="submit" id="completeRide" asp-action="RideCompleted" asp-route-rideId="@Model.Ride.Id" class="btn btn-info mb-4 mt-4 w-100">Complete ride</button>
             }
-}
-</form>
+            else
+            {
+            <button type="button" disabled class="btn btn-info mb-4 mt-4 w-100">Ride was done at: @Model.CompletedRideDate?.ToString("dd MMMM yyyy")</button>
+            }
+        } 
+    </form>
 
 @section Scripts {
     <script>
         const rideMessageVisible = document.getElementById("ride-message");
-        const rideCreator = document.getElementById("checkAllOrRemoveAll") !== null ? true : false;
+        const allBtn = document.getElementById("checkAllOrRemoveAll");
         if(rideMessageVisible !== null){
             setTimeout(() => {
                 rideMessageVisible.hidden = true;
             }, 5000);
         }
 
-        if(rideCreator){
+        const completeBtn = document.getElementById("completeRide");
 
+        if(allBtn){
+            const attendanceForm = document.getElementById("attendanceForm");
             const checkAll = document.querySelectorAll(".attendance-checkbox");
+
+
             document.getElementById("checkAllOrRemoveAll").innerText = Array.from(checkAll).every(person => person.checked) ? "Remove everyone" : "Select everyone";
 
-            document.getElementById("checkAllOrRemoveAll").addEventListener("click", function() {
+            let isSaving = false;
+            let pendingSave = false;
+
+            async function saveAttendance() {
+                if(isSaving) {
+                    pendingSave = true;
+                    return;
+                }
+
+                completeBtn.disabled = true;
+
+                const formData = new FormData(attendanceForm);
+                console.log(formData.getAll("participantsUsersIds"));
+                try{
+                    isSaving = true;
+                    const response = await fetch(attendanceForm.action, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    if(!response.ok) {
+                        console.error("Error: " + response.status);
+                        completeBtn.disabled = true;
+                    } else{
+                        console.log("Attendance saved successfully");
+                        if(!pendingSave) {
+                            completeBtn.disabled = false;
+                        }
+                    }
+                } catch(error) {
+                    console.error(error);
+                } finally {
+                    isSaving = false;
+                    if(pendingSave){
+                        pendingSave = false;
+                        await saveAttendance();
+                    }
+                }
+
+            };
+
+            document.getElementById("checkAllOrRemoveAll").addEventListener("click", async function() {
                 let allChecked = Array.from(checkAll).every(person => person.checked);
                 checkAll.forEach((person) => {
                     person.checked = !allChecked;
 
                 });
+
+                await saveAttendance();
+                
                 document.getElementById("checkAllOrRemoveAll").innerText = allChecked ?  "Select everyone" : "Remove everyone";
 
             });
+
+
+            checkAll.forEach((box) => {
+                box.addEventListener("change", async () => {
+
+                    let allChecked = Array.from(checkAll).every(person => person.checked);
+                    document.getElementById("checkAllOrRemoveAll").innerText = !allChecked ? "Select everyone" : "Remove everyone";
+                    await saveAttendance();
+
+                });
+            });
+            
+
+        }
+        if(completeBtn) {
+            document.getElementById("completeRide").addEventListener("click", function(event) {
+                var confirmation = confirm("Are you sure you want to complete ride? This action is permanent.");
+                if(!confirmation) {
+                    event.preventDefault();
+                }
+            });
+
         }
 
         
